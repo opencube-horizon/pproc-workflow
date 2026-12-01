@@ -28,7 +28,7 @@ RUN source /home/env/bin/activate \
     pyfdb==0.1.1 \
     git+https://github.com/ecmwf/pproc.git@1.1.0 \
     git+https://github.com/ecmwf/earthkit-workflows.git@92a3a8e \
-    git+https://github.com/ecmwf/earthkit-workflows-pproc.git@40883a7
+    git+https://github.com/ecmwf/earthkit-workflows-pproc.git@project/opencube
 
 
 RUN export CC=gcc-15 \
