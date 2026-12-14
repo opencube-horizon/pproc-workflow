@@ -74,8 +74,8 @@ Performance Report
     duration_index = columns.index("duration_text")
 
     for function in [
-        "retrieve@type=cd",
-        "retrieve@type=(.)f",
+        "retrieve-cd",
+        "retrieve-(.)f",
         "efi",
         "sot",
         "write",

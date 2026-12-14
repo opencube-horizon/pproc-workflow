@@ -10,6 +10,7 @@ from cascade.cascade import Cascade
 from cascade.transformers import to_dask_graph
 from cascade.graph import pyvis
 from ppcascade.parsers import get_parser
+from ppcascade.priority import task_priorities
 
 import dask
 from dask.delayed import Delayed
@@ -90,9 +91,15 @@ def execute_benchark(config_args, client, cluster, graph):
 
     dask_graph = to_dask_graph(graph)
     outputs = [Delayed(x.name, dask_graph) for x in graph.sinks]
+    prio = task_priorities(graph)
+    assert set(dask_graph) <= set(
+        prio
+    ), "Every dask key must have a priority from task_priorities"
 
     with performance_report(f"{config_args.output_dir}/performance_report.html"):
-        future = client.compute(outputs)
+        # Single compute call: priorities are attached as a dask annotation
+        with dask.annotate(priority=prio.__getitem__):
+            future = client.compute(outputs)
 
         seq = as_completed(future)
         del future
