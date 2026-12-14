@@ -24,11 +24,11 @@ CLIM_DATE=20260105
 SOURCE=fdb
 TARGET=fdb:
 OUTPUT_DIR=bench_run
-IMAGE=ghcr.io/opencube-horizon/pproc-benchmark@sha256:014330191acb3f67b0e38ce8f097d8b8f013e380284da45655c7f8a3f3bf909c
+IMAGE=ghcr.io/opencube-horizon/pproc-benchmark@sha256:c93d4cc0c2f5972580df96a7b166de3339adeb52b6b93037ea07c7be3b9b0647
 SECRET=pproc-secret
-NODES="cn05 cn06 cn07"
+NODES="cn07"
 NAMESPACE=openfam
-RETRIES=1
+RETRIES=1000
 
 LATEST_RUN_NUMBER=$(ls $OUTPUT_DIR | tail -1)
 NEXT_RUN_NUMBER=$(printf "%06d" "$(expr $LATEST_RUN_NUMBER + 1)")
@@ -45,7 +45,7 @@ EOF
 elif [ $FDB_TYPE = "local" ]; then
   cat > $RUN_DIR/fdb_options.yaml << EOF
 FDB_TYPE: local
-FDB_FAM_URI: ${2:-"fam://10.42.4.208:8080/pproc_test_region"}
+FDB_FAM_URI: ${2:-"fam://10.42.1.67:8080/ecmwf_data_region"}
 EOF
 fi
 
@@ -74,7 +74,7 @@ for config in configs/extreme_2t.yaml;
     rm -rf $RUN_OUTPUT_DIR
     mkdir -p $RUN_OUTPUT_DIR
     cp config_temp.yaml $RUN_OUTPUT_DIR/config.yaml
-    DASK_LOGGING__DISTRIBUTED=debug python scripts/run_benchmark_classic.py $LOCAL --image $IMAGE --image_secret $SECRET --kube-namespace $NAMESPACE --node-list $NODES --output_dir $RUN_OUTPUT_DIR --config config_temp.yaml --ensemble $SOURCE:ens --climatology $SOURCE:clim --read-retries $RETRIES --fdb-options $RUN_DIR/fdb_options.yaml | tee $RUN_OUTPUT_DIR/console.log
+    DASK_LOGGING__DISTRIBUTED=debug python scripts/run_benchmark_classic.py $LOCAL --image $IMAGE --image_secret $SECRET --kube-namespace $NAMESPACE --node-list $NODES --output_dir $RUN_OUTPUT_DIR --config config_temp.yaml --ensemble $SOURCE:ens --climatology $SOURCE:clim --read-attempts $RETRIES --fdb-options $RUN_DIR/fdb_options.yaml | tee $RUN_OUTPUT_DIR/console.log
     if [ "$LOCAL" == "" ]; then 
         for worker_log in $RUN_OUTPUT_DIR/worker*.log;
         do 

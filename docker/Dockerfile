@@ -13,7 +13,7 @@ RUN source /home/env/bin/activate \
     && python -m pip install \
     cython==3.0.8 \
     eccodes==1.6.1 \
-    earthkit-data==0.4.0 \
+    git+https://github.com/ecmwf/earthkit-data.git@project/opencube \
     "filelock>=3.12.0" \
     numexpr==2.8.8 \
     dill==0.3.7 \

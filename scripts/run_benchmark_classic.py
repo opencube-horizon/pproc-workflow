@@ -45,7 +45,7 @@ def get_kube_logs(namespace, cluster, output_dir):
         "KUBECONFIG": os.environ["KUBECONFIG"],
         "PATH": os.environ["PATH"],
     }
-    subprocess.Popen(
+    proc_scheduler_port = subprocess.Popen(
         [
             "kubectl",
             "port-forward",
@@ -58,7 +58,7 @@ def get_kube_logs(namespace, cluster, output_dir):
         stdout=open(f"{output_dir}/scheduler-port-forward.log", "w"),
         stderr=subprocess.STDOUT,
     )
-    subprocess.Popen(
+    proc_scheduler = subprocess.Popen(
         [
             "stern",
             f"{cluster.scheduler._pod.metadata.name}",
@@ -69,7 +69,7 @@ def get_kube_logs(namespace, cluster, output_dir):
         stdout=open(f"{output_dir}/scheduler.log", "w"),
         stderr=subprocess.STDOUT,
     )
-    subprocess.Popen(
+    proc_worker = subprocess.Popen(
         [
             "stern",
             "dask-*",
@@ -82,6 +82,7 @@ def get_kube_logs(namespace, cluster, output_dir):
         stdout=open(f"{output_dir}/worker.log", "w"),
         stderr=subprocess.STDOUT,
     )
+    return [proc_scheduler_port, proc_scheduler, proc_worker]
 
 
 def execute_benchark(config_args, client, cluster, graph):
@@ -166,7 +167,7 @@ def main(args):
 
     if config_args.local:
         with Client(
-            memory_limit="10G",
+            memory_limit="5G",
             processes=True,
             n_workers=2,
             threads_per_worker=1,
@@ -306,10 +307,12 @@ def main(args):
         print("DEPLOY MODE", cluster._deploy_mode)
         print("INTERFACE", cluster._interface)
         client = Client(cluster)
-        get_kube_logs(config_args.kube_namespace, cluster, config_args.output_dir)
+        log_procs = get_kube_logs(config_args.kube_namespace, cluster, config_args.output_dir)
         time.sleep(1)
         execute_benchark(config_args, client, cluster, graph)
         client.shutdown()
+        for proc in log_procs:
+            proc.terminate()
 
 
 if __name__ == "__main__":
